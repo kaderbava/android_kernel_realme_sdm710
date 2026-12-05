@@ -2072,6 +2072,11 @@ static int qpnp_flash_led_parse_each_led_dt(struct qpnp_flash_led *led,
 	fnode->strobe_ctrl = (hw_strobe << 2) | (edge_trigger << 1) |
 				active_high;
 
+	/*
+	 * Keep the camera trigger when userspace writes 0 to brightness,
+	 * otherwise torch strength control breaks camera flash until reboot.
+	 */
+	fnode->cdev.flags |= LED_KEEP_TRIGGER;
 	rc = led_classdev_register(&led->pdev->dev, &fnode->cdev);
 	if (rc < 0) {
 		pr_err("Unable to register led node %d\n", fnode->id);
